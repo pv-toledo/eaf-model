@@ -16,6 +16,7 @@ class SlagCalculation:
     dolomitic_quicklime_kg: float
     slag_mass_kg: float
     oxides_kg: dict[str, float]
+    quicklime_loss_on_ignition_kg: float
 
 
 def calculate_slag_and_quicklime_additions(
@@ -73,6 +74,9 @@ def calculate_slag_and_quicklime_additions(
 
     dolomitic_total_oxide_fraction = sum(dolomitic_composition[oxide] for oxide in quicklime_oxides)
 
+    if calcitic_total_oxide_fraction > 1 or dolomitic_total_oxide_fraction > 1:
+        raise ValueError("Quicklime oxide composition adds up to more than 100%.")
+
     coefficient_matrix = np.array(
         [
             [
@@ -118,6 +122,10 @@ def calculate_slag_and_quicklime_additions(
             + dolomitic_quicklime_kg * dolomitic_composition[oxide]
         )
 
+    quicklime_loss_on_ignition_kg = calcitic_quicklime_kg * (
+        1 - calcitic_total_oxide_fraction
+    ) + dolomitic_quicklime_kg * (1 - dolomitic_total_oxide_fraction)
+
     non_feo_oxides_kg = sum(mass_kg for oxide, mass_kg in slag_oxides_kg.items() if oxide != "feo")
 
     slag_mass_kg = non_feo_oxides_kg / (1 - target_feo_fraction)
@@ -129,4 +137,5 @@ def calculate_slag_and_quicklime_additions(
         dolomitic_quicklime_kg=float(dolomitic_quicklime_kg),
         slag_mass_kg=float(slag_mass_kg),
         oxides_kg={oxide: float(mass_kg) for oxide, mass_kg in slag_oxides_kg.items()},
+        quicklime_loss_on_ignition_kg=float(quicklime_loss_on_ignition_kg),
     )
