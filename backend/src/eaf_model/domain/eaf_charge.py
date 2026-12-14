@@ -32,8 +32,6 @@ def calculate_charged_elements_and_oxides(
     elements = dict.fromkeys(elements_in_steel_from_scrap, 0.0)
     oxides = dict.fromkeys(oxides_in_slag_from_scrap, 0.0)
 
-    liquid_steel_t = 0.0
-
     scrap_by_id = {scrap.id: scrap for scrap in scrap_catalog}
 
     for scrap_id, charged_amount_t in metallic_mix.items():
@@ -51,8 +49,6 @@ def calculate_charged_elements_and_oxides(
 
         scrap_liquid_steel_t = charged_amount_t * metallic_yield_pct / 100
 
-        liquid_steel_t += scrap_liquid_steel_t
-
         for element in elements:
             element_pct = composition_pct[element]
 
@@ -69,12 +65,15 @@ def calculate_charged_elements_and_oxides(
 
             oxides[oxide] += charged_amount_t * oxide_pct / 100
 
+    steel_before_electrode_t = sum(elements.values())
+
     electrode_carbon_pick_up_t = (
-        liquid_steel_t * process_parameters.electrode_kg_per_t_liquid / 1000
+        steel_before_electrode_t * process_parameters.electrode_kg_per_t_liquid / 1000
     )
 
     elements["c"] += electrode_carbon_pick_up_t
-    liquid_steel_t += electrode_carbon_pick_up_t
+
+    liquid_steel_t = sum(elements.values())
 
     return {
         "elements": elements,
@@ -84,14 +83,16 @@ def calculate_charged_elements_and_oxides(
 
 
 def calculate_refining_masses(
-    eaf_input_masses: ChargedElements, steel_grade: Steel
+    eaf_input_masses: ChargedElements,
+    steel_grade: Steel,
+    target_steel_mass_t: float,
 ) -> RefiningMasses:
     input_element_masses = eaf_input_masses["elements"].copy()
-    total_input_mass = eaf_input_masses["liquid_steel_t"]
 
     target_eaf_masses: dict[str, float] = {}
 
     for element_limit in steel_grade.element_limits:
+        min_pct = element_limit.min_pct
         max_pct = element_limit.max_pct
 
         if max_pct is None:
@@ -99,7 +100,14 @@ def calculate_refining_masses(
                 f"Maximum percentage not informed for element '{element_limit.element}'."
             )
 
-        target_eaf_masses[element_limit.element] = max_pct * total_input_mass / 100
+        if min_pct is not None and min_pct > max_pct:
+            raise ValueError(
+                f"Minimum percentage is greater than maximum for element '{element_limit.element}'."
+            )
+
+        aim_pct = max_pct if min_pct is None else (min_pct + max_pct) / 2
+
+        target_eaf_masses[element_limit.element] = aim_pct * target_steel_mass_t / 100
 
     return RefiningMasses(
         **{

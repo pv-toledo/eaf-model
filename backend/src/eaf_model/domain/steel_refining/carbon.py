@@ -17,11 +17,14 @@ class CarbonMassBalance:
 def calculate_carbon_mass_balance(
     refining_masses: RefiningMasses,
     process_parameters: ProcessParameters,
+    injected_carbon_kg: float,
 ) -> CarbonMassBalance:
     if refining_masses.c is None:
         raise ValueError("Invalid information about C refining")
 
-    co_mass_kg = ((_gas_masses["co"] / 1000) * refining_masses.c * 1000) / (
+    total_carbon_to_gas_kg = refining_masses.c * 1000 + injected_carbon_kg
+
+    co_mass_kg = ((_gas_masses["co"] / 1000) * total_carbon_to_gas_kg) / (
         _element_masses["c"] / 1000
     )
 

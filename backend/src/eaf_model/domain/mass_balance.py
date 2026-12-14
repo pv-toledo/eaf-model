@@ -63,6 +63,9 @@ class MassBalanceInput:
 PACKAGE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = PACKAGE_DIR / "data"
 
+_MAX_ITERATIONS = 50
+_MASS_TOLERANCE_T = 1e-6  # 1 g
+
 
 def run_mass_balance(
     metallic_mix: dict[str, float], selected_steel_grade: Steel
@@ -80,48 +83,63 @@ def run_mass_balance(
         metallic_mix, default_scrap_catalog, process_parameters
     )
 
-    refining_masses = calculate_refining_masses(initial_steel_info, selected_steel_grade)
+    target_steel_mass_t = initial_steel_info["liquid_steel_t"]
 
-    silicon_mass_balance = calculate_silicon_mass_balance(refining_masses)
-    manganese_mass_balance = calculate_manganese_mass_balance(refining_masses)
-    phosphorus_mass_balance = calculate_phosphorus_mass_balance(refining_masses)
+    for _ in range(_MAX_ITERATIONS):
+        refining_masses = calculate_refining_masses(
+            initial_steel_info, selected_steel_grade, target_steel_mass_t
+        )
 
-    slag_info = calculate_slag_and_quicklime_additions(
-        process_parameters,
-        initial_steel_info,
-        silicon_mass_balance,
-        manganese_mass_balance,
-        phosphorus_mass_balance,
-        default_materials,
-    )
+        silicon_mass_balance = calculate_silicon_mass_balance(refining_masses)
+        manganese_mass_balance = calculate_manganese_mass_balance(refining_masses)
+        phosphorus_mass_balance = calculate_phosphorus_mass_balance(refining_masses)
 
-    iron_mass_balance = calculate_iron_mass_balance(
-        slag_info.slag_mass_kg, process_parameters, initial_steel_info
-    )
+        slag_info = calculate_slag_and_quicklime_additions(
+            process_parameters,
+            initial_steel_info,
+            silicon_mass_balance,
+            manganese_mass_balance,
+            phosphorus_mass_balance,
+            default_materials,
+        )
 
-    carbon_mass_balance = calculate_carbon_mass_balance(refining_masses, process_parameters)
+        iron_mass_balance = calculate_iron_mass_balance(
+            slag_info.slag_mass_kg, process_parameters, initial_steel_info, refining_masses
+        )
 
-    oxygen_mass_balance = calculate_oxygen_mass_balance(
-        carbon_mass_balance,
-        manganese_mass_balance,
-        silicon_mass_balance,
-        phosphorus_mass_balance,
-        iron_mass_balance,
-    )
+        carbon_mass_balance = calculate_carbon_mass_balance(
+            refining_masses, process_parameters, iron_mass_balance.injected_carbon_kg
+        )
 
-    final_steel_info = calculate_steel_composition(
-        initial_steel_info, refining_masses, iron_mass_balance
-    )
+        oxygen_mass_balance = calculate_oxygen_mass_balance(
+            carbon_mass_balance,
+            manganese_mass_balance,
+            silicon_mass_balance,
+            phosphorus_mass_balance,
+            iron_mass_balance,
+        )
 
-    return MassBalanceResult(
-        initial_steel_info,
-        refining_masses,
-        carbon_mass_balance,
-        manganese_mass_balance,
-        silicon_mass_balance,
-        phosphorus_mass_balance,
-        iron_mass_balance,
-        oxygen_mass_balance,
-        slag_info,
-        final_steel_info,
+        final_steel_info = calculate_steel_composition(
+            initial_steel_info, refining_masses, iron_mass_balance
+        )
+
+        if abs(final_steel_info.steel_mass_t - target_steel_mass_t) < _MASS_TOLERANCE_T:
+            return MassBalanceResult(
+                initial_steel_info,
+                refining_masses,
+                carbon_mass_balance,
+                manganese_mass_balance,
+                silicon_mass_balance,
+                phosphorus_mass_balance,
+                iron_mass_balance,
+                oxygen_mass_balance,
+                slag_info,
+                final_steel_info,
+            )
+
+        target_steel_mass_t = final_steel_info.steel_mass_t
+
+    raise RuntimeError(
+        f"Mass balance did not converge after {_MAX_ITERATIONS} iterations "
+        f"(last final steel mass: {target_steel_mass_t:.6f} t)."
     )
