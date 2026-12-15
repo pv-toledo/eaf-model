@@ -19,7 +19,7 @@ export default function Header() {
                     href="/"
                     className="flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                    <Image src="../icon.svg" alt="" width="9" height={9} className="h-9 w-9 sm:h-11 sm:w-11" />
+                    <Image src="/logo.svg" alt="" width={44} height={44} className="size-9 sm:size-11" />
                     <span className="flex flex-col leading-tight">
                         <span className="text-lg font-extrabold tracking-tight text-foreground">
                             EAF Optimizer
