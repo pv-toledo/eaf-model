@@ -145,20 +145,20 @@
   /* Setas do diagrama. Visão de massa usa estas cores por insumo.
      Na visão de energia: Iron oxidation = --flow-oxygen,
      Carbon burning = --flow-scrap, Si/Mn/P oxidation = --flow-lime. */
-  --flow-scrap: oklch(0.2658 0.0538 254.9);
-  /* #12263F */
-  --flow-lime: oklch(0.6552 0.0432 251.9);
-  /* #7E93AB */
-  --flow-oxygen: oklch(0.5302 0.1071 253.1);
-  /* #3B6EA8 */
-  --flow-carbon: oklch(0.4991 0.0364 257.3);
-  /* #566478 */
-  --flow-steel: oklch(0.7761 0.1478 69.41);
-  /* #F2A33A (também o banho e o jato do EBT) */
-  --flow-slag: oklch(0.697 0.0432 250.7);
-  /* #8AA0B8 */
-  --flow-electricity: oklch(0.6056 0.1709 44.58);
-  /* #D1570A */
+  --flow-scrap: oklch(0.5505 0.0102 237.9);
+  /* #6C7377 cinza (ferro) */
+  --flow-lime: oklch(0.4243 0.1159 146.6);
+  /* #135E24 verde-escuro */
+  --flow-oxygen: oklch(0.6475 0.1510 253.9);
+  /* #4590E7 azul */
+  --flow-carbon: oklch(0.2070 0.0365 31.0);
+  /* #26110D quase preto (carvão) */
+  --flow-steel: oklch(0.84 0.165 88);
+  /* #F7C323 amarelo (aço líquido) */
+  --flow-slag: oklch(0.6645 0.1716 49.8);
+  /* #E36D10 laranja (escória) */
+  --flow-electricity: oklch(0.4502 0.1441 28.0);
+  /* #952A23 vermelho-tijolo (inalterado) */
 
   /* Desenho do forno */
   --furnace-shell: oklch(0.9159 0.0133 251.6);

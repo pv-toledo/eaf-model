@@ -36,6 +36,7 @@ yarn-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+furnace-demo.tsx
 
 # --- misc ---
 .DS_Store

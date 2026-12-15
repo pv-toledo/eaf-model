@@ -1,5 +1,6 @@
 import { ChevronRight, Minus, Plus } from "lucide-react";
 
+import { FurnaceDemo } from "@/components/furnace-demo";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -105,6 +106,9 @@ const furnace = [
 const glowGradient =
   "linear-gradient(to bottom, var(--furnace-glow-1), var(--furnace-glow-2), var(--furnace-glow-3), var(--furnace-glow-4), var(--furnace-glow-5))";
 
+const massFlows = { scrap: 120.0, lime: 7.0, oxygen: 3.7, carbon: 1.0, steel: 106.6, slag: 15.1 };
+const energyFlows = { electricity: 36.9, ironOxidation: 4.0, carbonBurning: 4.6, smpOxidation: 3.3, steel: 40.9, slag: 8.0 };
+
 export default function Home() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-12 sm:px-10">
@@ -117,6 +121,24 @@ export default function Home() {
           componentes do shadcn estão todos aplicados.
         </p>
       </header>
+
+      {/* <Section
+        title="9. Diagrama do forno"
+        expect="forno com eletrodos em brasa, entradas à esquerda, escória à direita e aço saindo pelo EBT; a visão de energia troca as setas e traz a eletricidade por cima."
+      >
+        <Card>
+          <CardContent>
+            <FurnaceDiagram  view="mass" flows={massFlows} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent>
+            <FurnaceDiagram view="energy" flows={energyFlows} />
+          </CardContent>
+        </Card>
+      </Section> */}
+
+      <FurnaceDemo />
 
       <Section
         title="1. Fontes"
