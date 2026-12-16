@@ -53,7 +53,7 @@ export default function Header() {
                         className="hidden h-11 items-center gap-2 rounded-lg border bg-card px-3.5 text-sm font-bold text-muted-foreground sm:inline-flex"
                     >
                         Optimizer
-                        <span className="rounded-full bg-warning px-2 py-0.5 text-[11px] font-bold text-warning-foreground">
+                        <span className="rounded-full bg-warning px-2 py-0.5 text-xs font-bold text-warning-foreground">
                             Soon
                         </span>
                     </span>
