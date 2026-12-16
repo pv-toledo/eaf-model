@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { FurnaceDiagram, type FurnaceView } from "@/components/furnace-diagram";
 import { useFurnaceResult } from "@/components/furnace-form";
@@ -10,6 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { FurnaceFormValues } from "@/lib/furnace-form-schema";
+import { isMixComplete } from "@/lib/mix";
+import { areLimitsValid } from "@/lib/steel-grade";
 
 const VIEWS = {
     mass: {
@@ -31,23 +34,28 @@ function isView(value: string | undefined): value is FurnaceView {
 }
 
 function CalculateButton() {
-    const { formState } = useFormContext();
+    const { control, formState } = useFormContext<FurnaceFormValues>();
+    const mix = useWatch({ control, name: "mix" });
+    const limits = useWatch({ control, name: "element_limits" });
 
     return (
-        <Button type="submit" size="lg" disabled={formState.isSubmitting} className="w-full sm:w-auto">
+        <Button
+            type="submit"
+            size="lg"
+            disabled={formState.isSubmitting || !isMixComplete(mix) || !areLimitsValid(limits)}
+            className="w-full sm:w-auto"
+        >
             Calculate
         </Button>
     );
 }
-
 export function InsideFurnaceCard() {
     const result = useFurnaceResult();
     const [view, setView] = useState<FurnaceView>("mass");
 
     return (
-        // order-first: on narrow screens the furnace comes before the inputs
-        <Card className="order-first w-full min-w-0 gap-0 rounded-2xl xl:order-0 xl:flex-1">
-            <StepHeader step={3} title="Inside the furnace" description={VIEWS[view].description}>
+        <Card className="order-first w-full min-w-0 gap-0 rounded-2xl xl:order-0">
+            <StepHeader title="Inside the furnace" description={VIEWS[view].description}>
                 <CalculateButton />
             </StepHeader>
 
@@ -56,7 +64,6 @@ export function InsideFurnaceCard() {
                     aria-label="Balance type"
                     spacing={1}
                     value={[view]}
-                    // Clicking the active item emits an empty array; keep the current view instead
                     onValueChange={([next]) => isView(next) && setView(next)}
                     className="rounded-lg bg-muted p-0.5"
                 >

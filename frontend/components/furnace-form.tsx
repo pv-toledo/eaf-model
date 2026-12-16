@@ -4,14 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createContext, useContext, useState } from "react";
 import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 
-
+import type { FurnaceDiagramState } from "@/components/furnace-diagram";
 import {
     defaultFurnaceFormValues,
     furnaceFormSchema,
     type FurnaceFormValues,
 } from "@/lib/furnace-form-schema";
 import { calculateMassBalance } from "@/lib/mass-balance";
-import { FurnaceDiagramState } from "./furnace-diagram";
 
 const FurnaceResultContext = createContext<FurnaceDiagramState | null>(null);
 
@@ -34,7 +33,8 @@ export function FurnaceForm({ children }: { children: React.ReactNode }) {
         setResult({ status: "calculating" });
         try {
             setResult({ status: "done", flows: await calculateMassBalance(values) });
-        } catch {
+        } catch (error) {
+            console.error(error);
             setResult({ status: "idle" }); // TODO: show the error to the user
         }
     };

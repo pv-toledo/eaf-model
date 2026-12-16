@@ -1,0 +1,952 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "eaf-model",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/scraps": {
+      "get": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "List Scraps",
+        "operationId": "list_scraps_scraps_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Scrap"
+                  },
+                  "type": "array",
+                  "title": "Response List Scraps Scraps Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/materials": {
+      "get": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "List Materials",
+        "operationId": "list_materials_materials_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlloysAndFluxes"
+                  },
+                  "type": "array",
+                  "title": "Response List Materials Materials Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/steel-grades": {
+      "get": {
+        "tags": [
+          "steel_grades"
+        ],
+        "summary": "List Steel Grades",
+        "operationId": "list_steel_grades_steel_grades_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SteelGrade"
+                  },
+                  "type": "array",
+                  "title": "Response List Steel Grades Steel Grades Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/process-parameters": {
+      "get": {
+        "tags": [
+          "process_parameters"
+        ],
+        "summary": "List Process Parameters",
+        "operationId": "list_process_parameters_process_parameters_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessParameters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/charged-scraps": {
+      "get": {
+        "tags": [
+          "charged_scraps"
+        ],
+        "summary": "List Charged Scraps",
+        "operationId": "list_charged_scraps_charged_scraps_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChargedScraps"
+                  },
+                  "type": "array",
+                  "title": "Response List Charged Scraps Charged Scraps Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mass-balance": {
+      "post": {
+        "tags": [
+          "mass_balance"
+        ],
+        "summary": "Mass Balance",
+        "operationId": "mass_balance_mass_balance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MassBalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MassBalanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlloysAndFluxes": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_usd_per_t": {
+            "type": "number",
+            "title": "Price Usd Per T"
+          },
+          "composition_pct": {
+            "$ref": "#/components/schemas/MaterialsComposition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price_usd_per_t",
+          "composition_pct"
+        ],
+        "title": "AlloysAndFluxes"
+      },
+      "CarbonMassBalance": {
+        "properties": {
+          "co_mass_kg": {
+            "type": "number",
+            "title": "Co Mass Kg"
+          },
+          "co2_mass_kg": {
+            "type": "number",
+            "title": "Co2 Mass Kg"
+          },
+          "oxygen_for_co_formation_kg": {
+            "type": "number",
+            "title": "Oxygen For Co Formation Kg"
+          },
+          "oxygen_for_co2_formation_kg": {
+            "type": "number",
+            "title": "Oxygen For Co2 Formation Kg"
+          },
+          "total_oxygen_for_carbon_adjustment": {
+            "type": "number",
+            "title": "Total Oxygen For Carbon Adjustment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "co_mass_kg",
+          "co2_mass_kg",
+          "oxygen_for_co_formation_kg",
+          "oxygen_for_co2_formation_kg",
+          "total_oxygen_for_carbon_adjustment"
+        ],
+        "title": "CarbonMassBalance"
+      },
+      "ChargedElements": {
+        "properties": {
+          "elements": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Elements"
+          },
+          "oxides": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Oxides"
+          },
+          "liquid_steel_t": {
+            "type": "number",
+            "title": "Liquid Steel T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "elements",
+          "oxides",
+          "liquid_steel_t"
+        ],
+        "title": "ChargedElements"
+      },
+      "ChargedScraps": {
+        "properties": {
+          "pct_of_metallic_mix": {
+            "type": "number",
+            "title": "Pct Of Metallic Mix"
+          },
+          "scrap_id": {
+            "type": "string",
+            "title": "Scrap Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pct_of_metallic_mix",
+          "scrap_id"
+        ],
+        "title": "ChargedScraps"
+      },
+      "ElementLimit-Input": {
+        "properties": {
+          "element": {
+            "type": "string",
+            "title": "Element"
+          },
+          "min_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Pct"
+          },
+          "max_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "element",
+          "min_pct",
+          "max_pct"
+        ],
+        "title": "ElementLimit"
+      },
+      "ElementLimit-Output": {
+        "properties": {
+          "element": {
+            "type": "string",
+            "title": "Element"
+          },
+          "min_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Pct"
+          },
+          "max_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "element",
+          "min_pct",
+          "max_pct"
+        ],
+        "title": "ElementLimit"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IronMassBalance": {
+        "properties": {
+          "feo_mass_kg": {
+            "type": "number",
+            "title": "Feo Mass Kg"
+          },
+          "oxygen_for_feo_formation_kg": {
+            "type": "number",
+            "title": "Oxygen For Feo Formation Kg"
+          },
+          "feo_formed_kg": {
+            "type": "number",
+            "title": "Feo Formed Kg"
+          },
+          "feo_reduced_kg": {
+            "type": "number",
+            "title": "Feo Reduced Kg"
+          },
+          "carbon_for_feo_reduction_kg": {
+            "type": "number",
+            "title": "Carbon For Feo Reduction Kg"
+          },
+          "injected_carbon_kg": {
+            "type": "number",
+            "title": "Injected Carbon Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feo_mass_kg",
+          "oxygen_for_feo_formation_kg",
+          "feo_formed_kg",
+          "feo_reduced_kg",
+          "carbon_for_feo_reduction_kg",
+          "injected_carbon_kg"
+        ],
+        "title": "IronMassBalance"
+      },
+      "ManganeseMassBalance": {
+        "properties": {
+          "mno_mass_kg": {
+            "type": "number",
+            "title": "Mno Mass Kg"
+          },
+          "oxygen_for_mno_formation_kg": {
+            "type": "number",
+            "title": "Oxygen For Mno Formation Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mno_mass_kg",
+          "oxygen_for_mno_formation_kg"
+        ],
+        "title": "ManganeseMassBalance"
+      },
+      "MassBalanceRequest": {
+        "properties": {
+          "metallic_mix": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Metallic Mix"
+          },
+          "selected_steel_grade": {
+            "$ref": "#/components/schemas/Steel"
+          },
+          "process_parameters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessParameterOverrides"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metallic_mix",
+          "selected_steel_grade"
+        ],
+        "title": "MassBalanceRequest"
+      },
+      "MassBalanceResponse": {
+        "properties": {
+          "initial_steel_info": {
+            "$ref": "#/components/schemas/ChargedElements"
+          },
+          "refining_masses": {
+            "$ref": "#/components/schemas/RefiningMasses"
+          },
+          "carbon_mass_balance": {
+            "$ref": "#/components/schemas/CarbonMassBalance"
+          },
+          "manganese_mass_balance": {
+            "$ref": "#/components/schemas/ManganeseMassBalance"
+          },
+          "silicon_mass_balance": {
+            "$ref": "#/components/schemas/SiliconMassBalance"
+          },
+          "phosphorus_mass_balance": {
+            "$ref": "#/components/schemas/PhosphorusMassBalance"
+          },
+          "iron_mass_balance": {
+            "$ref": "#/components/schemas/IronMassBalance"
+          },
+          "oxygen_mass_balance": {
+            "$ref": "#/components/schemas/OxygenMassBalance"
+          },
+          "slag_info": {
+            "$ref": "#/components/schemas/SlagCalculation"
+          },
+          "final_steel_info": {
+            "$ref": "#/components/schemas/SteelComposition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "initial_steel_info",
+          "refining_masses",
+          "carbon_mass_balance",
+          "manganese_mass_balance",
+          "silicon_mass_balance",
+          "phosphorus_mass_balance",
+          "iron_mass_balance",
+          "oxygen_mass_balance",
+          "slag_info",
+          "final_steel_info"
+        ],
+        "title": "MassBalanceResponse"
+      },
+      "MaterialsComposition": {
+        "properties": {
+          "fe": {
+            "type": "number",
+            "title": "Fe"
+          },
+          "c": {
+            "type": "number",
+            "title": "C"
+          },
+          "si": {
+            "type": "number",
+            "title": "Si"
+          },
+          "mn": {
+            "type": "number",
+            "title": "Mn"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "cao": {
+            "type": "number",
+            "title": "Cao"
+          },
+          "sio2": {
+            "type": "number",
+            "title": "Sio2"
+          },
+          "al2o3": {
+            "type": "number",
+            "title": "Al2O3"
+          },
+          "mgo": {
+            "type": "number",
+            "title": "Mgo"
+          },
+          "feo": {
+            "type": "number",
+            "title": "Feo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fe",
+          "c",
+          "si",
+          "mn",
+          "p",
+          "s",
+          "cao",
+          "sio2",
+          "al2o3",
+          "mgo",
+          "feo"
+        ],
+        "title": "MaterialsComposition"
+      },
+      "OxygenMassBalance": {
+        "properties": {
+          "oxygen_mass_for_refining_kg": {
+            "type": "number",
+            "title": "Oxygen Mass For Refining Kg"
+          },
+          "o2_volume_for_refining_nm3": {
+            "type": "number",
+            "title": "O2 Volume For Refining Nm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "oxygen_mass_for_refining_kg",
+          "o2_volume_for_refining_nm3"
+        ],
+        "title": "OxygenMassBalance"
+      },
+      "PhosphorusMassBalance": {
+        "properties": {
+          "p2o5_mass_kg": {
+            "type": "number",
+            "title": "P2O5 Mass Kg"
+          },
+          "oxygen_for_p2o5_formation_kg": {
+            "type": "number",
+            "title": "Oxygen For P2O5 Formation Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p2o5_mass_kg",
+          "oxygen_for_p2o5_formation_kg"
+        ],
+        "title": "PhosphorusMassBalance"
+      },
+      "ProcessParameterOverrides": {
+        "properties": {
+          "slag_feo_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMaximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slag Feo Pct"
+          },
+          "slag_mgo_saturation_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slag Mgo Saturation Pct"
+          },
+          "slag_basicity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slag Basicity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProcessParameterOverrides",
+        "description": "Process parameters the caller may change. Anything left out keeps its default."
+      },
+      "ProcessParameters": {
+        "properties": {
+          "tap_temperature_c": {
+            "type": "number",
+            "title": "Tap Temperature C"
+          },
+          "electrode_kg_per_t_liquid": {
+            "type": "number",
+            "title": "Electrode Kg Per T Liquid"
+          },
+          "dust_loss_kg_per_t_charge": {
+            "type": "number",
+            "title": "Dust Loss Kg Per T Charge"
+          },
+          "slag_feo_pct": {
+            "type": "number",
+            "title": "Slag Feo Pct"
+          },
+          "slag_mgo_saturation_pct": {
+            "type": "number",
+            "title": "Slag Mgo Saturation Pct"
+          },
+          "slag_basicity": {
+            "type": "number",
+            "title": "Slag Basicity"
+          },
+          "ch4_nm3_per_t_charge": {
+            "type": "number",
+            "title": "Ch4 Nm3 Per T Charge"
+          },
+          "post_combustion_pct": {
+            "type": "number",
+            "title": "Post Combustion Pct"
+          },
+          "electric_energy_loss_pct": {
+            "type": "number",
+            "title": "Electric Energy Loss Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tap_temperature_c",
+          "electrode_kg_per_t_liquid",
+          "dust_loss_kg_per_t_charge",
+          "slag_feo_pct",
+          "slag_mgo_saturation_pct",
+          "slag_basicity",
+          "ch4_nm3_per_t_charge",
+          "post_combustion_pct",
+          "electric_energy_loss_pct"
+        ],
+        "title": "ProcessParameters"
+      },
+      "RefiningMasses": {
+        "properties": {
+          "c": {
+            "type": "number",
+            "title": "C"
+          },
+          "si": {
+            "type": "number",
+            "title": "Si"
+          },
+          "mn": {
+            "type": "number",
+            "title": "Mn"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "s": {
+            "type": "number",
+            "title": "S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "c",
+          "si",
+          "mn",
+          "p",
+          "s"
+        ],
+        "title": "RefiningMasses"
+      },
+      "Scrap": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_usd_per_t": {
+            "type": "number",
+            "title": "Price Usd Per T"
+          },
+          "metallic_yield_pct": {
+            "type": "number",
+            "title": "Metallic Yield Pct"
+          },
+          "composition_pct": {
+            "$ref": "#/components/schemas/MaterialsComposition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price_usd_per_t",
+          "metallic_yield_pct",
+          "composition_pct"
+        ],
+        "title": "Scrap"
+      },
+      "SiliconMassBalance": {
+        "properties": {
+          "sio2_mass_kg": {
+            "type": "number",
+            "title": "Sio2 Mass Kg"
+          },
+          "oxygen_for_sio2_formation_kg": {
+            "type": "number",
+            "title": "Oxygen For Sio2 Formation Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sio2_mass_kg",
+          "oxygen_for_sio2_formation_kg"
+        ],
+        "title": "SiliconMassBalance"
+      },
+      "SlagCalculation": {
+        "properties": {
+          "calcitic_quicklime_kg": {
+            "type": "number",
+            "title": "Calcitic Quicklime Kg"
+          },
+          "dolomitic_quicklime_kg": {
+            "type": "number",
+            "title": "Dolomitic Quicklime Kg"
+          },
+          "slag_mass_kg": {
+            "type": "number",
+            "title": "Slag Mass Kg"
+          },
+          "oxides_kg": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Oxides Kg"
+          },
+          "quicklime_loss_on_ignition_kg": {
+            "type": "number",
+            "title": "Quicklime Loss On Ignition Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calcitic_quicklime_kg",
+          "dolomitic_quicklime_kg",
+          "slag_mass_kg",
+          "oxides_kg",
+          "quicklime_loss_on_ignition_kg"
+        ],
+        "title": "SlagCalculation"
+      },
+      "Steel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "element_limits": {
+            "items": {
+              "$ref": "#/components/schemas/ElementLimit-Input"
+            },
+            "type": "array",
+            "title": "Element Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "element_limits"
+        ],
+        "title": "Steel"
+      },
+      "SteelComposition": {
+        "properties": {
+          "steel_mass_t": {
+            "type": "number",
+            "title": "Steel Mass T"
+          },
+          "elements_t": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Elements T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "steel_mass_t",
+          "elements_t"
+        ],
+        "title": "SteelComposition"
+      },
+      "SteelGrade": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "element_limits": {
+            "items": {
+              "$ref": "#/components/schemas/ElementLimit-Output"
+            },
+            "type": "array",
+            "title": "Element Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "element_limits"
+        ],
+        "title": "SteelGrade"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

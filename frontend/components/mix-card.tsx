@@ -80,16 +80,23 @@ export function MixCard() {
     return (
         <Card className="gap-0 rounded-2xl">
             <StepHeader
-                step={2}
+                step={3}
                 title="Choose your mix"
                 description="Share of each material in the metallic charge."
             />
 
-            <CardContent className="flex flex-col divide-y">
-                <CapacityRow />
-                {SCRAPS.map(({ id, label }, index) => (
-                    <MixRow key={id} index={index} label={label} />
-                ))}
+            <CardContent className="flex flex-col">
+                <div className="border-b">
+                    <CapacityRow />
+                </div>
+                {/* The catalog flows top to bottom into two columns on wide screens */}
+                <div className="lg:columns-2 lg:gap-x-8">
+                    {SCRAPS.map(({ id, label }, index) => (
+                        <div key={id} className="break-inside-avoid border-b">
+                            <MixRow index={index} label={label} />
+                        </div>
+                    ))}
+                </div>
                 <MixTotal />
             </CardContent>
 

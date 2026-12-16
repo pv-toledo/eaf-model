@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from eaf_model.domain.eaf_charge import (
     ChargedElements,
@@ -40,6 +40,19 @@ class MassBalanceResponse(BaseModel):
     final_steel_info: SteelComposition
 
 
+class ProcessParameterOverrides(BaseModel):
+    """Process parameters the caller may change. Anything left out keeps its default."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slag_feo_pct: float | None = Field(default=None, ge=0, lt=100)
+    slag_mgo_saturation_pct: float | None = Field(default=None, ge=0, le=100)
+    slag_basicity: float | None = Field(default=None, gt=0)
+
+
 class MassBalanceRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     metallic_mix: dict[str, float]
     selected_steel_grade: Steel
+    process_parameters: ProcessParameterOverrides | None = None

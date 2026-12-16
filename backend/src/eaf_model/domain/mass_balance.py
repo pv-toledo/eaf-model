@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from eaf_model.application.loaders import (
@@ -68,12 +69,17 @@ _MASS_TOLERANCE_T = 1e-6  # 1 g
 
 
 def run_mass_balance(
-    metallic_mix: dict[str, float], selected_steel_grade: Steel
+    metallic_mix: dict[str, float],
+    selected_steel_grade: Steel,
+    process_parameter_overrides: Mapping[str, float] | None = None,
 ) -> MassBalanceResult:
 
     process_parameters = load_default_process_parameters(
         str(DATA_DIR / "default_process_parameters.json")
     )
+
+    if process_parameter_overrides:
+        process_parameters = replace(process_parameters, **process_parameter_overrides)
 
     default_scrap_catalog = load_default_scrap_catalog(str(DATA_DIR / "default_scrap_catalog.json"))
 
