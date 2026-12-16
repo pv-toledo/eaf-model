@@ -2,19 +2,12 @@
 
 import { useController, useFormContext, useWatch } from "react-hook-form";
 
+import { StepHeader } from "@/components/step-header";
 import { StepperRow } from "@/components/stepper";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-
-import { FurnaceFormValues } from "@/lib/furnace-form-schema";
-import { CAPACITY, MIX_STEP, SCRAPS, totalPct } from "@/lib/mix";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import type { FurnaceFormValues } from "@/lib/furnace-form-schema";
+import { CAPACITY, isMixComplete, MIX_STEP, SCRAPS, totalPct } from "@/lib/mix";
 
 function CapacityRow() {
     const { control } = useFormContext<FurnaceFormValues>();
@@ -53,12 +46,13 @@ function MixRow({ index, label }: { index: number; label: string }) {
 
 function MixTotal() {
     const { control } = useFormContext<FurnaceFormValues>();
-    const total = totalPct(useWatch({ control, name: "mix" }));
-    const isComplete = total === 100;
+    const mix = useWatch({ control, name: "mix" });
+    const total = totalPct(mix);
+    const isComplete = isMixComplete(mix);
     const difference = Math.abs(100 - total);
 
     return (
-        <div className="flex flex-col gap-1.5 py-3.5">
+        <div className="flex flex-col gap-1.5 py-3 sm:py-3.5">
             <div className="flex items-center justify-between text-sm font-bold">
                 <span>Total</span>
                 <span className="font-mono font-semibold">{total}%</span>
@@ -85,17 +79,11 @@ export function MixCard() {
 
     return (
         <Card className="gap-0 rounded-2xl">
-            <CardHeader>
-                <div className="flex items-center gap-4 border-b pb-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                        2
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                        <CardTitle className="text-xl font-extrabold tracking-tight">Choose your mix</CardTitle>
-                        <CardDescription>Share of each material in the metallic charge.</CardDescription>
-                    </div>
-                </div>
-            </CardHeader>
+            <StepHeader
+                step={2}
+                title="Choose your mix"
+                description="Share of each material in the metallic charge."
+            />
 
             <CardContent className="flex flex-col divide-y">
                 <CapacityRow />

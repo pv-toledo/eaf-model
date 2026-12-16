@@ -32,6 +32,10 @@ export function totalPct(mix: readonly { pct_of_metallic_mix: number }[]) {
     return mix.reduce((sum, item) => sum + item.pct_of_metallic_mix, 0);
 }
 
+export function isMixComplete(mix: readonly { pct_of_metallic_mix: number }[]) {
+    return totalPct(mix) === 100;
+}
+
 export const mixFormSchema = z.object({
     capacity_t: z
         .number()
@@ -44,7 +48,8 @@ export const mixFormSchema = z.object({
                 pct_of_metallic_mix: z.number().min(0).max(100),
             }),
         )
-        .refine((mix) => totalPct(mix) === 100, "The mix must add up to 100%"),
+        .refine((mix) => totalPct(mix) === 100, "The mix must add up to 100%")
+        .refine(isMixComplete, "The mix must add up to 100%"),
 });
 
 export const defaultMixForm: z.infer<typeof mixFormSchema> = {

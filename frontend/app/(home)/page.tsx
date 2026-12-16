@@ -1,28 +1,22 @@
 import { FurnaceForm } from "@/components/furnace-form";
 import { FurnaceSettingsCard } from "@/components/furnace-settings-card";
 import Hero from "@/components/hero";
+import { InsideFurnaceCard } from "@/components/inside-furnace-card";
 import { MixCard } from "@/components/mix-card";
-import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-7xl ">
+    <main className="mx-auto flex flex-col gap-5 w-full max-w-7xl xl:gap-8 ">
       <Hero />
       <FurnaceForm>
-        <section className="flex gap-5">
-          <div className="flex w-full flex-col gap-5 lg:max-w-1/3">
+        <section className="flex flex-col gap-5 xl:flex-row xl:items-start">
+          <div className="flex w-full flex-col gap-5 xl:max-w-1/3">
             <FurnaceSettingsCard />
             <MixCard />
           </div>
 
-          <div className="w-full max-w-2/3 h-10 bg-red-500" />
+          <InsideFurnaceCard />
         </section>
-
-        <div className="mt-5 flex justify-end">
-          <Button type="submit" size="lg" className="w-full sm:w-auto">
-            Calculate
-          </Button>
-        </div>
       </FurnaceForm>
     </main>
   );

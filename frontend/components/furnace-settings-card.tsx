@@ -2,17 +2,11 @@
 
 import { useController, useFormContext } from "react-hook-form";
 
+import { StepHeader } from "@/components/step-header";
 import { StepperRow } from "@/components/stepper";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import { FurnaceFormValues } from "@/lib/furnace-form-schema";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import type { FurnaceFormValues } from "@/lib/furnace-form-schema";
 import { FURNACE_SETTINGS, SETTING_NAMES, type FurnaceSettingName } from "@/lib/furnace-settings";
 
 function SettingRow({ name }: { name: FurnaceSettingName }) {
@@ -40,19 +34,11 @@ export function FurnaceSettingsCard() {
 
     return (
         <Card className="gap-0 rounded-2xl">
-            <CardHeader>
-                <div className="flex items-center gap-4 border-b pb-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                        1
-                    </span>
-                    <div className="flex flex-col gap-0.5">
-                        <CardTitle className="text-xl font-extrabold tracking-tight">
-                            Furnace settings
-                        </CardTitle>
-                        <CardDescription>Optional. Defaults are typical values.</CardDescription>
-                    </div>
-                </div>
-            </CardHeader>
+            <StepHeader
+                step={1}
+                title="Furnace settings"
+                description="Optional. Defaults are typical values."
+            />
 
             <CardContent className="flex flex-col divide-y">
                 {SETTING_NAMES.map((name) => (
@@ -61,6 +47,7 @@ export function FurnaceSettingsCard() {
             </CardContent>
 
             <CardFooter>
+                {/* Resets only these fields, so the rest of the form (the mix) is untouched */}
                 <Button
                     type="button"
                     variant="ghost"
