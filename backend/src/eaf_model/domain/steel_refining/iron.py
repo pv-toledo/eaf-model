@@ -13,6 +13,7 @@ class IronMassBalance:
     feo_reduced_kg: float
     carbon_for_feo_reduction_kg: float
     injected_carbon_kg: float
+    fe_oxidized_kg: float
 
 
 def calculate_iron_mass_balance(
@@ -41,6 +42,8 @@ def calculate_iron_mass_balance(
         _oxide_masses["feo"] / 1000
     )
 
+    fe_oxidized_kg = net_feo_mass_kg * _element_masses["fe"] / _oxide_masses["feo"]
+
     return IronMassBalance(
         feo_mass_kg=net_feo_mass_kg,
         oxygen_for_feo_formation_kg=oxygen_mass_for_feo_formation_kg,
@@ -48,4 +51,5 @@ def calculate_iron_mass_balance(
         feo_reduced_kg=feo_reduced_kg,
         carbon_for_feo_reduction_kg=carbon_for_feo_reduction_kg,
         injected_carbon_kg=injected_carbon_kg,
+        fe_oxidized_kg=fe_oxidized_kg,
     )

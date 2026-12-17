@@ -4,17 +4,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createContext, useContext, useState } from "react";
 import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 
-import type { FurnaceDiagramState } from "@/components/furnace-diagram";
+import type { FurnaceFlows } from "@/components/furnace-diagram";
 import {
     defaultFurnaceFormValues,
     furnaceFormSchema,
     type FurnaceFormValues,
 } from "@/lib/furnace-form-schema";
-import { calculateMassBalance } from "@/lib/mass-balance";
+import { calculateMassBalance, type MassBalanceDetails } from "@/lib/mass-balance";
 
-const FurnaceResultContext = createContext<FurnaceDiagramState | null>(null);
+/** Status of the last calculation. Once it is done, it carries what the page shows. */
+export type FurnaceResult =
+    | { status: "idle" | "calculating"; flows?: undefined; details?: undefined }
+    | { status: "done"; flows: FurnaceFlows; details: MassBalanceDetails };
 
-/** Status and flows of the last calculation, for the components inside <FurnaceForm>. */
+const FurnaceResultContext = createContext<FurnaceResult | null>(null);
+
+/** Status, flows and details of the last calculation, for the components inside <FurnaceForm>. */
 export function useFurnaceResult() {
     const result = useContext(FurnaceResultContext);
     if (!result) throw new Error("useFurnaceResult must be used inside <FurnaceForm>");
@@ -26,16 +31,16 @@ export function FurnaceForm({ children }: { children: React.ReactNode }) {
         resolver: zodResolver(furnaceFormSchema),
         defaultValues: defaultFurnaceFormValues,
     });
-    const [result, setResult] = useState<FurnaceDiagramState>({ status: "idle" });
+    const [result, setResult] = useState<FurnaceResult>({ status: "idle" });
 
     const onSubmit: SubmitHandler<FurnaceFormValues> = async (values) => {
-        console.log(values); // Temporary: shows the payload the API will receive
+        console.log(values);
         setResult({ status: "calculating" });
         try {
-            setResult({ status: "done", flows: await calculateMassBalance(values) });
+            setResult({ status: "done", ...(await calculateMassBalance(values)) });
         } catch (error) {
             console.error(error);
-            setResult({ status: "idle" }); // TODO: show the error to the user
+            setResult({ status: "idle" });
         }
     };
 

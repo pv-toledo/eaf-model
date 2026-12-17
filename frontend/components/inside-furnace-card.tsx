@@ -1,18 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
 
+import { FurnaceActions } from "@/components/calculate-controls";
 import { FurnaceDiagram, type FurnaceView } from "@/components/furnace-diagram";
 import { useFurnaceResult } from "@/components/furnace-form";
+import { MassBalanceResults } from "@/components/mass-balance-results";
 import { StepHeader } from "@/components/step-header";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FurnaceFormValues } from "@/lib/furnace-form-schema";
-import { isMixComplete } from "@/lib/mix";
-import { areLimitsValid } from "@/lib/steel-grade";
 
 const VIEWS = {
     mass: {
@@ -33,30 +30,25 @@ function isView(value: string | undefined): value is FurnaceView {
     return value !== undefined && value in VIEWS;
 }
 
-function CalculateButton() {
-    const { control, formState } = useFormContext<FurnaceFormValues>();
-    const mix = useWatch({ control, name: "mix" });
-    const limits = useWatch({ control, name: "element_limits" });
-
-    return (
-        <Button
-            type="submit"
-            size="lg"
-            disabled={formState.isSubmitting || !isMixComplete(mix) || !areLimitsValid(limits)}
-            className="w-full sm:w-auto"
-        >
-            Calculate
-        </Button>
-    );
-}
 export function InsideFurnaceCard() {
-    const result = useFurnaceResult();
+    const { details, ...diagram } = useFurnaceResult();
     const [view, setView] = useState<FurnaceView>("mass");
+    const cardRef = useRef<HTMLDivElement>(null);
+
+    // A calculation started from further down the page: bring the furnace back into view
+    useEffect(() => {
+        const card = cardRef.current;
+        if (diagram.status !== "calculating" || !card) return;
+        if (card.getBoundingClientRect().top >= 0) return;
+
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        card.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+    }, [diagram.status]);
 
     return (
-        <Card className="order-first w-full min-w-0 gap-0 rounded-2xl xl:order-0">
+        <Card ref={cardRef} className="w-full min-w-0 scroll-mt-4 gap-0 rounded-2xl">
             <StepHeader title="Inside the furnace" description={VIEWS[view].description}>
-                <CalculateButton />
+                <FurnaceActions />
             </StepHeader>
 
             <CardContent className="flex flex-col gap-3 pt-4">
@@ -82,7 +74,9 @@ export function InsideFurnaceCard() {
                     ))}
                 </ToggleGroup>
 
-                <FurnaceDiagram {...result} view={view} />
+                <FurnaceDiagram {...diagram} view={view} />
+
+                {view === "mass" && details && <MassBalanceResults details={details} />}
             </CardContent>
         </Card>
     );

@@ -7,11 +7,25 @@ from eaf_model.domain.steel_refining.manganese import ManganeseMassBalance
 from eaf_model.domain.steel_refining.phosphorus import PhosphorusMassBalance
 from eaf_model.domain.steel_refining.silicon import SiliconMassBalance
 
+_NM3_PER_MOL_OF_GAS = 0.0224
+
 
 @dataclass(frozen=True)
 class OxygenMassBalance:
     oxygen_mass_for_refining_kg: float
     o2_volume_for_refining_nm3: float
+    o2_volume_for_carbon_nm3: float
+    o2_volume_for_silicon_nm3: float
+    o2_volume_for_manganese_nm3: float
+    o2_volume_for_phosphorus_nm3: float
+    o2_volume_for_iron_nm3: float
+
+
+def oxygen_kg_to_nm3(oxygen_mass_kg: float) -> float:
+    """Volume of O2 gas, in Nm3, that supplies the given mass of oxygen atoms."""
+    mols_of_o2 = oxygen_mass_kg / (2 * _element_masses["o"] / 1000)
+
+    return mols_of_o2 * _NM3_PER_MOL_OF_GAS
 
 
 def calculate_oxygen_mass_balance(
@@ -30,11 +44,20 @@ def calculate_oxygen_mass_balance(
         + iron_mass_balance.oxygen_for_feo_formation_kg
     )
 
-    mols_of_o2_for_refining = oxygen_mass_for_refining_kg / (2 * _element_masses["o"] / 1000)
-
-    o2_volume_for_refining_nm3 = mols_of_o2_for_refining * 0.0224
-
     return OxygenMassBalance(
         oxygen_mass_for_refining_kg=oxygen_mass_for_refining_kg,
-        o2_volume_for_refining_nm3=o2_volume_for_refining_nm3,
+        o2_volume_for_refining_nm3=oxygen_kg_to_nm3(oxygen_mass_for_refining_kg),
+        o2_volume_for_carbon_nm3=oxygen_kg_to_nm3(
+            carbon_mass_balance.total_oxygen_for_carbon_adjustment
+        ),
+        o2_volume_for_silicon_nm3=oxygen_kg_to_nm3(
+            silicon_mass_balance.oxygen_for_sio2_formation_kg
+        ),
+        o2_volume_for_manganese_nm3=oxygen_kg_to_nm3(
+            manganese_mass_balance.oxygen_for_mno_formation_kg
+        ),
+        o2_volume_for_phosphorus_nm3=oxygen_kg_to_nm3(
+            phosphorus_mass_balance.oxygen_for_p2o5_formation_kg
+        ),
+        o2_volume_for_iron_nm3=oxygen_kg_to_nm3(iron_mass_balance.oxygen_for_feo_formation_kg),
     )

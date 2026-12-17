@@ -162,6 +162,8 @@ export interface components {
             };
             /** Liquid Steel T */
             liquid_steel_t: number;
+            /** Electrode Carbon T */
+            electrode_carbon_t: number;
         };
         /** ChargedScraps */
         ChargedScraps: {
@@ -207,6 +209,8 @@ export interface components {
             carbon_for_feo_reduction_kg: number;
             /** Injected Carbon Kg */
             injected_carbon_kg: number;
+            /** Fe Oxidized Kg */
+            fe_oxidized_kg: number;
         };
         /** ManganeseMassBalance */
         ManganeseMassBalance: {
@@ -268,6 +272,16 @@ export interface components {
             oxygen_mass_for_refining_kg: number;
             /** O2 Volume For Refining Nm3 */
             o2_volume_for_refining_nm3: number;
+            /** O2 Volume For Carbon Nm3 */
+            o2_volume_for_carbon_nm3: number;
+            /** O2 Volume For Silicon Nm3 */
+            o2_volume_for_silicon_nm3: number;
+            /** O2 Volume For Manganese Nm3 */
+            o2_volume_for_manganese_nm3: number;
+            /** O2 Volume For Phosphorus Nm3 */
+            o2_volume_for_phosphorus_nm3: number;
+            /** O2 Volume For Iron Nm3 */
+            o2_volume_for_iron_nm3: number;
         };
         /** PhosphorusMassBalance */
         PhosphorusMassBalance: {

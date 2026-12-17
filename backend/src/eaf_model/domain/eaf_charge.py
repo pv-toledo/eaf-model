@@ -13,6 +13,7 @@ class ChargedElements(TypedDict):
     elements: dict[str, float]
     oxides: dict[str, float]
     liquid_steel_t: float
+    electrode_carbon_t: float
 
 
 @dataclass(frozen=True)
@@ -79,6 +80,7 @@ def calculate_charged_elements_and_oxides(
         "elements": elements,
         "oxides": oxides,
         "liquid_steel_t": liquid_steel_t,
+        "electrode_carbon_t": electrode_carbon_pick_up_t,
     }
 
 

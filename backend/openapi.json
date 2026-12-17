@@ -265,13 +265,18 @@
           "liquid_steel_t": {
             "type": "number",
             "title": "Liquid Steel T"
+          },
+          "electrode_carbon_t": {
+            "type": "number",
+            "title": "Electrode Carbon T"
           }
         },
         "type": "object",
         "required": [
           "elements",
           "oxides",
-          "liquid_steel_t"
+          "liquid_steel_t",
+          "electrode_carbon_t"
         ],
         "title": "ChargedElements"
       },
@@ -406,6 +411,10 @@
           "injected_carbon_kg": {
             "type": "number",
             "title": "Injected Carbon Kg"
+          },
+          "fe_oxidized_kg": {
+            "type": "number",
+            "title": "Fe Oxidized Kg"
           }
         },
         "type": "object",
@@ -415,7 +424,8 @@
           "feo_formed_kg",
           "feo_reduced_kg",
           "carbon_for_feo_reduction_kg",
-          "injected_carbon_kg"
+          "injected_carbon_kg",
+          "fe_oxidized_kg"
         ],
         "title": "IronMassBalance"
       },
@@ -588,12 +598,37 @@
           "o2_volume_for_refining_nm3": {
             "type": "number",
             "title": "O2 Volume For Refining Nm3"
+          },
+          "o2_volume_for_carbon_nm3": {
+            "type": "number",
+            "title": "O2 Volume For Carbon Nm3"
+          },
+          "o2_volume_for_silicon_nm3": {
+            "type": "number",
+            "title": "O2 Volume For Silicon Nm3"
+          },
+          "o2_volume_for_manganese_nm3": {
+            "type": "number",
+            "title": "O2 Volume For Manganese Nm3"
+          },
+          "o2_volume_for_phosphorus_nm3": {
+            "type": "number",
+            "title": "O2 Volume For Phosphorus Nm3"
+          },
+          "o2_volume_for_iron_nm3": {
+            "type": "number",
+            "title": "O2 Volume For Iron Nm3"
           }
         },
         "type": "object",
         "required": [
           "oxygen_mass_for_refining_kg",
-          "o2_volume_for_refining_nm3"
+          "o2_volume_for_refining_nm3",
+          "o2_volume_for_carbon_nm3",
+          "o2_volume_for_silicon_nm3",
+          "o2_volume_for_manganese_nm3",
+          "o2_volume_for_phosphorus_nm3",
+          "o2_volume_for_iron_nm3"
         ],
         "title": "OxygenMassBalance"
       },

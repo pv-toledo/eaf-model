@@ -1,6 +1,5 @@
 from dataclasses import asdict, dataclass
 
-from eaf_model.domain.constants import _element_masses, _oxide_masses
 from eaf_model.domain.eaf_charge import ChargedElements, RefiningMasses
 from eaf_model.domain.steel_refining.iron import IronMassBalance
 
@@ -29,9 +28,7 @@ def calculate_steel_composition(
         if element != "fe":
             elements_t[element] = eaf_charge["elements"][element] - asdict(refining_masses)[element]
 
-    fe_removed_from_steel_t = (iron_mass_balance.feo_mass_kg / 1000) * (
-        _element_masses["fe"] / _oxide_masses["feo"]
-    )
+    fe_removed_from_steel_t = iron_mass_balance.fe_oxidized_kg / 1000
 
     elements_t["fe"] = eaf_charge["elements"]["fe"] - fe_removed_from_steel_t
 

@@ -5,12 +5,12 @@ import type { MassBalanceRequest, MassBalanceResponse } from "@/lib/api/types";
 
 const massByName = z.record(z.string(), z.number());
 
-/** Checks the response at runtime. The annotation keeps it in sync with the generated type. */
 const massBalanceResponseSchema: z.ZodType<MassBalanceResponse> = z.object({
     initial_steel_info: z.object({
         elements: massByName,
         oxides: massByName,
         liquid_steel_t: z.number(),
+        electrode_carbon_t: z.number(),
     }),
     refining_masses: z.object({
         c: z.number(),
@@ -45,10 +45,16 @@ const massBalanceResponseSchema: z.ZodType<MassBalanceResponse> = z.object({
         feo_reduced_kg: z.number(),
         carbon_for_feo_reduction_kg: z.number(),
         injected_carbon_kg: z.number(),
+        fe_oxidized_kg: z.number(),
     }),
     oxygen_mass_balance: z.object({
         oxygen_mass_for_refining_kg: z.number(),
         o2_volume_for_refining_nm3: z.number(),
+        o2_volume_for_carbon_nm3: z.number(),
+        o2_volume_for_silicon_nm3: z.number(),
+        o2_volume_for_manganese_nm3: z.number(),
+        o2_volume_for_phosphorus_nm3: z.number(),
+        o2_volume_for_iron_nm3: z.number(),
     }),
     slag_info: z.object({
         calcitic_quicklime_kg: z.number(),

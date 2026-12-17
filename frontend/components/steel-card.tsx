@@ -2,18 +2,20 @@
 
 import { useController, useFormContext, useWatch } from "react-hook-form";
 
-import { StepHeader } from "@/components/step-header";
+import { CollapsibleStepCard } from "@/components/collapsible-step-card";
 import { Stepper } from "@/components/stepper";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { CardContent, CardFooter } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { FurnaceFormValues } from "@/lib/furnace-form-schema";
 import {
+    areLimitsValid,
     findGrade,
     LIMIT_STEP_PCT,
     limitError,
     STEEL_ELEMENTS,
     STEEL_GRADES,
+    type ElementLimit,
 } from "@/lib/steel-grade";
 
 function GradePresets() {
@@ -99,18 +101,40 @@ function LimitRow({ index }: { index: number }) {
     );
 }
 
+/** "C 0.030–0.080", or "Si ≤ 0.030" when the element has no minimum. */
+function formatLimit({ element, min_pct, max_pct }: ElementLimit) {
+    const symbol = STEEL_ELEMENTS.find((item) => item.element === element)?.symbol ?? element;
+    const range =
+        min_pct === null
+            ? `≤ ${max_pct.toFixed(3)}`
+            : `${min_pct.toFixed(3)}–${max_pct.toFixed(3)}`;
+
+    return `${symbol} ${range}`;
+}
+
+/** What the card holds while it is closed: the grade and its limits, or what to fix. */
+function SteelSummary() {
+    const { control } = useFormContext<FurnaceFormValues>();
+    const limits = useWatch({ control, name: "element_limits" });
+
+    if (!areLimitsValid(limits)) {
+        return (
+            <span className="font-semibold text-warning-foreground">A minimum is above its maximum.</span>
+        );
+    }
+    return `${findGrade(limits)?.name ?? "Custom"} · ${limits.map(formatLimit).join(" · ")}`;
+}
+
 export function SteelCard() {
     const { resetField } = useFormContext<FurnaceFormValues>();
 
     return (
-        <Card className="gap-0 rounded-2xl">
-            <StepHeader
-                step={2}
-                title="Target steel"
-                description="Chemical limits of the liquid steel, in %."
-                bordered={false}
-            />
-
+        <CollapsibleStepCard
+            step={2}
+            title="Steel composition at tapping"
+            summary={<SteelSummary />}
+            bordered={false}
+        >
             <CardContent className="flex flex-col gap-3">
                 <GradePresets />
                 <div className="flex flex-col divide-y border-t">
@@ -130,6 +154,6 @@ export function SteelCard() {
                     Reset to defaults
                 </Button>
             </CardFooter>
-        </Card>
+        </CollapsibleStepCard>
     );
 }

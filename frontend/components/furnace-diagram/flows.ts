@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 
+import { formatNumber } from "@/lib/format";
+
 import type { FlowId, FurnaceFlows, FurnaceView } from "./types";
 
 type Slot = "in1" | "in2" | "in3" | "in4" | "top" | "steel" | "slag";
@@ -35,16 +37,25 @@ const FLOWS: Record<FlowId, { label: string; fill: string; dot: string }> = {
     slag: { label: "Slag", fill: "fill-flow-slag", dot: "bg-flow-slag" },
 };
 
-/** Flows shown in each view, and the slot each one occupies. */
-const VIEWS: Record<FurnaceView, { unit: string; flows: [FlowId, Slot][] }> = {
+const KG_PER_T = 1000;
+
+/**
+ * A flow of a view: its id, the slot it occupies and, optionally, "kg" to show it in kilograms.
+ * Values always arrive in the unit of the view. Only the label changes, so the arrow widths
+ * stay on one scale.
+ */
+type Layout = [FlowId, Slot, display?: "kg"];
+
+/** Flows shown in each view. In the mass view only the charge and the steel are in tonnes. */
+const VIEWS: Record<FurnaceView, { unit: string; flows: Layout[] }> = {
     mass: {
         unit: "t",
         flows: [
             ["scrap", "in1"],
-            ["lime", "in2"],
-            ["oxygen", "in3"],
-            ["carbon", "in4"],
-            ["slag", "slag"],
+            ["lime", "in2", "kg"],
+            ["oxygen", "in3", "kg"],
+            ["carbon", "in4", "kg"],
+            ["slag", "slag", "kg"],
             ["steel", "steel"],
         ],
     },
@@ -60,6 +71,13 @@ const VIEWS: Record<FurnaceView, { unit: string; flows: [FlowId, Slot][] }> = {
         ],
     },
 };
+
+/** Text next to an arrow: tonnes with one decimal, kilograms as a whole number with separators. */
+function formatValue(value: number, unit: string, display?: "kg") {
+    return display === "kg"
+        ? `${formatNumber(value * KG_PER_T)} kg`
+        : `${value.toFixed(1)} ${unit}`;
+}
 
 /** Arrow thickness grows with the square root of the value, clamped to 6–18 units. */
 const widthFor = (value: number) =>
@@ -127,7 +145,7 @@ export type Arrow = {
 /** Resolves the flows of a view into drawable arrows, skipping flows with no value. */
 export function buildArrows(view: FurnaceView, flows: FurnaceFlows): Arrow[] {
     const { unit, flows: layout } = VIEWS[view];
-    return layout.flatMap(([id, slot]) => {
+    return layout.flatMap(([id, slot, display]) => {
         const value = flows[id];
         if (value === undefined) return [];
         const g = SLOTS[slot];
@@ -140,7 +158,7 @@ export function buildArrows(view: FurnaceView, flows: FurnaceFlows): Arrow[] {
                 fill: FLOWS[id].fill,
                 dot: FLOWS[id].dot,
                 label: FLOWS[id].label,
-                value: `${value.toFixed(1)} ${unit}`,
+                value: formatValue(value, unit, display),
                 style: labelPosition(slot, g, w, headHalf),
             },
         ];

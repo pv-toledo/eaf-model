@@ -1,11 +1,14 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 
+import { ScrapComposition } from "@/components/scrap-composition";
 import { StepHeader } from "@/components/step-header";
-import { StepperRow } from "@/components/stepper";
+import { Stepper, StepperRow } from "@/components/stepper";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { FurnaceFormValues } from "@/lib/furnace-form-schema";
 import { CAPACITY, isMixComplete, MIX_STEP, SCRAPS, totalPct } from "@/lib/mix";
 
@@ -27,20 +30,32 @@ function CapacityRow() {
     );
 }
 
-function MixRow({ index, label }: { index: number; label: string }) {
+function MixRow({ index, id, label }: { index: number; id: string; label: string }) {
     const { control } = useFormContext<FurnaceFormValues>();
     const { field } = useController({ name: `mix.${index}.pct_of_metallic_mix`, control });
 
     return (
-        <StepperRow
-            label={label}
-            unit="%"
-            min={0}
-            max={100}
-            step={MIX_STEP}
-            value={field.value}
-            onChange={field.onChange}
-        />
+        <Collapsible>
+            <div className="flex items-center justify-between gap-3 py-2 sm:py-2.5">
+                <CollapsibleTrigger className="group flex min-w-0 items-center gap-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
+                    <span className="text-sm font-bold sm:text-base">{label}</span>
+                </CollapsibleTrigger>
+                <Stepper
+                    label={label}
+                    unit="%"
+                    min={0}
+                    max={100}
+                    step={MIX_STEP}
+                    value={field.value}
+                    onChange={field.onChange}
+                />
+            </div>
+
+            <CollapsibleContent>
+                <ScrapComposition scrapId={id} />
+            </CollapsibleContent>
+        </Collapsible>
     );
 }
 
@@ -78,22 +93,21 @@ export function MixCard() {
     const { resetField } = useFormContext<FurnaceFormValues>();
 
     return (
-        <Card className="gap-0 rounded-2xl">
+        <Card id="mix" className="@container scroll-mt-4 gap-0 rounded-2xl">
             <StepHeader
-                step={3}
+                step={1}
                 title="Choose your mix"
-                description="Share of each material in the metallic charge."
+                description="Share of each material. Select a name to see its composition."
             />
 
             <CardContent className="flex flex-col">
                 <div className="border-b">
                     <CapacityRow />
                 </div>
-                {/* The catalog flows top to bottom into two columns on wide screens */}
-                <div className="lg:columns-2 lg:gap-x-8">
+                <div className="@3xl:columns-2 @3xl:gap-x-8">
                     {SCRAPS.map(({ id, label }, index) => (
                         <div key={id} className="break-inside-avoid border-b">
-                            <MixRow index={index} label={label} />
+                            <MixRow index={index} id={id} label={label} />
                         </div>
                     ))}
                 </div>

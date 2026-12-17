@@ -16,7 +16,10 @@ export type FlowId =
     | "steel"
     | "slag";
 
-/** Value per flow: tonnes in the "mass" view, MWh in the "energy" view. A missing flow is not drawn. */
+/**
+ * Value per flow: tonnes in the "mass" view, MWh in the "energy" view. A missing flow is not drawn.
+ * The diagram shows the small mass flows in kg, but they are still passed in tonnes.
+ */
 export type FurnaceFlows = Partial<Record<FlowId, number>>;
 
 /**

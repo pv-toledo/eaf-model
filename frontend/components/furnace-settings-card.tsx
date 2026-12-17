@@ -1,13 +1,21 @@
 "use client";
 
-import { useController, useFormContext } from "react-hook-form";
+import { Lock } from "lucide-react";
+import { useController, useFormContext, useWatch } from "react-hook-form";
 
-import { StepHeader } from "@/components/step-header";
+import { CollapsibleStepCard } from "@/components/collapsible-step-card";
 import { StepperRow } from "@/components/stepper";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { CardContent, CardFooter } from "@/components/ui/card";
+import { FIXED_PARAMETERS } from "@/lib/fixed-parameters";
+import { formatNumber } from "@/lib/format";
 import type { FurnaceFormValues } from "@/lib/furnace-form-schema";
-import { FURNACE_SETTINGS, SETTING_NAMES, type FurnaceSettingName } from "@/lib/furnace-settings";
+import {
+    defaultFurnaceSettings,
+    FURNACE_SETTINGS,
+    SETTING_NAMES,
+    type FurnaceSettingName,
+} from "@/lib/furnace-settings";
 
 function SettingRow({ name }: { name: FurnaceSettingName }) {
     const { control } = useFormContext<FurnaceFormValues>();
@@ -29,25 +37,61 @@ function SettingRow({ name }: { name: FurnaceSettingName }) {
     );
 }
 
+/** Says whether the settings are still the typical values, so the card is clear while closed. */
+function SettingsSummary() {
+    const { control } = useFormContext<FurnaceFormValues>();
+    const values = useWatch({ control, name: SETTING_NAMES });
+    const isDefault = SETTING_NAMES.every(
+        (name, index) => values[index] === defaultFurnaceSettings[name],
+    );
+
+    return isDefault ? "Optional · typical values" : "Optional · edited";
+}
+
+/** Parameters the model uses that can't be edited yet, so the user knows what else is assumed. */
+function FixedParameters() {
+    return (
+        <section aria-labelledby="fixed-parameters" className="my-3 rounded-lg bg-muted px-3 py-2.5">
+            <p id="fixed-parameters" className="flex items-center gap-1.5 text-sm font-bold">
+                <Lock aria-hidden="true" className="size-4" />
+                Fixed in this version
+            </p>
+            <p className="text-xs text-muted-foreground">
+                Model defaults that can&apos;t be changed in this version
+            </p>
+
+            <dl className="mt-1.5 flex flex-col divide-y">
+                {FIXED_PARAMETERS.map(({ id, label, hint, value, decimals, unit }) => (
+                    <div key={id} className="flex items-start justify-between gap-3 py-1.5">
+                        <dt className="text-sm">
+                            {label}
+                            <span className="block text-xs text-muted-foreground">{hint}</span>
+                        </dt>
+                        <dd className="font-mono text-sm font-semibold whitespace-nowrap">
+                            {formatNumber(value, decimals)} {unit}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
+
 export function FurnaceSettingsCard() {
     const { resetField } = useFormContext<FurnaceFormValues>();
 
     return (
-        <Card className="gap-0 rounded-2xl">
-            <StepHeader
-                step={1}
-                title="Furnace settings"
-                description="Optional. Defaults are typical values."
-            />
-
-            <CardContent className="flex flex-col divide-y">
-                {SETTING_NAMES.map((name) => (
-                    <SettingRow key={name} name={name} />
-                ))}
+        <CollapsibleStepCard step={3} title="Furnace settings" summary={<SettingsSummary />}>
+            <CardContent className="flex flex-col">
+                <div className="flex flex-col divide-y">
+                    {SETTING_NAMES.map((name) => (
+                        <SettingRow key={name} name={name} />
+                    ))}
+                </div>
+                <FixedParameters />
             </CardContent>
 
             <CardFooter>
-                {/* Resets only these fields, so the rest of the form (the mix) is untouched */}
                 <Button
                     type="button"
                     variant="ghost"
@@ -57,6 +101,6 @@ export function FurnaceSettingsCard() {
                     Reset to defaults
                 </Button>
             </CardFooter>
-        </Card>
+        </CollapsibleStepCard>
     );
 }
