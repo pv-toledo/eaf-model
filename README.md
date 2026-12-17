@@ -15,7 +15,7 @@ frontend/   Next.js application
 
 ## Model
 
-All masses are in tonnes (`_t`) or kilograms (`_kg`), compositions in wt.%, gas volumes in Nm³ (22.4 Nm³/kmol).
+All masses are in tonnes (t) or kilograms (kg), compositions in wt.%, gas volumes in Nm³.
 
 ### 1. Charge
 
@@ -23,17 +23,17 @@ For each material *i* with charged mass *m<sub>i</sub>*, metallic yield *y<sub>i
 
 - Element *j* (Fe, C, Si, Mn, P, S) in the bath: `Σ m_i · y_i/100 · w_ij/100`.
 - Oxides (CaO, SiO₂, Al₂O₃, MgO, FeO) go to the slag on the as-charged mass, without the yield: `Σ m_i · w_ik/100`.
-- Electrode carbon pick-up: `m_C,el = e · m_steel,0`, with `e` in kg/t of liquid steel and `m_steel,0` the liquid steel from the charge before the pick-up. This carbon is added to the bath carbon and oxidized together with the rest.
+- Electrode carbon pick-up: `m_C,el = e · m_steel,0`, with `e` in kg/t of liquid steel and `m_steel,0` the liquid steel from the charge before the pick-up. This carbon is added to the bath carbon and oxidized together with the other elements.
 
 ### 2. Refining targets
 
-For each element in the grade limits, the aim is the mid-range `(min + max)/2`, or the maximum when there is no minimum. The target mass is the aim times the steel mass, and the mass to oxidize is `max(charged − target, 0)`. A maximum is required for every element.
+For each element in the steel composition limits, the aim is the mid-range `(min + max)/2`, or the maximum when there is no minimum. The target mass is the aim times the steel mass, and the mass to oxidize is `max(charged − target, 0)`. A maximum is required for every element.
 
 ### 3. Oxidation by injected oxygen
 
 The oxygen is supplied only by the lance. Each reaction is stoichiometric.
 
-| Element | Product | Reaction |
+| Element | Oxide | Reaction |
 |---|---|---|
 | Si | SiO₂ | Si + O₂ → SiO₂ |
 | Mn | MnO | Mn + ½O₂ → MnO |
@@ -44,11 +44,11 @@ The oxygen is supplied only by the lance. Each reaction is stoichiometric.
 
 ### 4. Slag and quicklime
 
-The slag holds the oxides of the charge, SiO₂, MnO and P₂O₅ from the refining, and FeO. The calcitic and dolomitic quicklime additions are solved as a linear system so that the slag meets the target basicity and MgO saturation.
+The slag contains the oxides of the charge, SiO₂, MnO and P₂O₅ from the refining, and FeO. The calcitic and dolomitic quicklime additions are solved as a linear system so that the slag meets the target basicity and MgO saturation.
 
 ### 5. Gas and oxygen
 
-The carbon oxidized plus the carbon injected forms CO. The share `post_combustion_pct` of that CO is burned to CO₂ in the furnace, and its extra oxygen is counted. The oxygen volume is
+The carbon oxidized plus the carbon injected forms CO. The share `post_combustion_pct` of that CO is burned to CO₂ in the furnace, and its extra oxygen is counted. The oxygen volume used in the whole refining process is:
 
 ```
 V_O2 = m_O / (2 · 15.999) · 22.4        m_O in kg, V_O2 in Nm³
@@ -83,7 +83,7 @@ Defaults live in `backend/src/eaf_model/data/default_process_parameters.json`.
 | `tap_temperature_c` | 1600 °C | no | no |
 | `electric_energy_loss_pct` | 20 % | no | no |
 
-The last one is reserved for the energy balance.
+The last two are reserved for the energy balance.
 
 ## API
 
@@ -125,10 +125,10 @@ Unknown scrap ids, a grade without the maximum of an element and a balance that 
 
 ## Assumptions and limitations
 
-- Only the thermodynamics is modeled.
+- Only the process thermodynamics is modeled.
 - Oxygen comes only from the lance.
 - Elements are C, Si, Mn, P and S. Residuals such as Cu, Ni and Cr are not tracked.
-- Sulfur is not removed during primary refining, as its content cannot be adjusted at this stage.
+- Sulfur is not removed during primary refining, as its content cannot be adjusted at this process.
 - Only solid pig iron is charged. Hot metal is not supported.
 - Dust and fume losses are not in the mass balance.
 - The post-combustion share is a fixed input.
