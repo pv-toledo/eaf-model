@@ -18,6 +18,8 @@ htmlcov/
 *.mps
 *.sol
 
+backend/scripts/mass_balance_check.py
+
 # --- Node / Next.js (frontend/) ---
 node_modules/
 .pnp
