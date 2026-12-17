@@ -11,8 +11,8 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-24 sm:gap-8 xl:pb-0">
       <Hero />
       <FurnaceForm>
-        <section className="grid grid-cols-1 gap-5 xl:grid-cols-3 xl:items-start">
-          <div className="min-w-0 xl:sticky xl:top-4 xl:order-last xl:col-span-2">
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(24rem,1fr)_minmax(0,2fr)] lg:items-start">
+          <div className="min-w-0 lg:sticky lg:top-4 lg:order-last">
             <InsideFurnaceCard />
           </div>
 
