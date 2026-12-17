@@ -22,7 +22,7 @@ export default function Header() {
                     <Image src="/logo.svg" alt="" width={44} height={44} className="size-9 sm:size-11" />
                     <span className="flex flex-col leading-tight">
                         <span className="text-lg font-extrabold tracking-tight text-foreground">
-                            EAF Optimizer
+                            EAF Model
                         </span>
                         <span className="hidden text-sm text-muted-foreground md:block">
                             Learn how an electric arc furnace works
