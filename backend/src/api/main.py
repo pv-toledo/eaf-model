@@ -1,13 +1,22 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.routers import charged_scraps, mass_balance, materials, process_parameters, steel_grades
 
+
+def get_cors_origins() -> list[str]:
+    """Read the allowed origins from CORS_ORIGINS (comma-separated)."""
+    raw = os.environ.get("CORS_ORIGINS", "http://localhost:3000")
+    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+
+
 app = FastAPI(title="eaf-model")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=get_cors_origins(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
