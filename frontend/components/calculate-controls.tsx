@@ -61,7 +61,7 @@ function MixSummaryLink() {
 
 export function FurnaceActions() {
     return (
-        <div className="hidden items-center gap-3 xl:flex">
+        <div className="hidden items-center gap-3 lg:flex">
             <MixSummaryLink />
             <CalculateButton />
         </div>
@@ -72,7 +72,7 @@ export function MobileCalculateBar() {
     const { capacity, materials, total, isComplete } = useMixSummary();
 
     return (
-        <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t bg-card px-4 py-3 xl:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t bg-card px-4 py-3 lg:hidden">
             <a href="#mix" className="flex min-w-0 flex-col rounded-lg border px-3 py-1.5 text-left">
                 <span className={cn("text-sm font-bold", !isComplete && "text-warning-foreground")}>
                     {capacity} t · {total}%

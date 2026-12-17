@@ -8,7 +8,7 @@ import { SteelCard } from "@/components/steel-card";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-24 sm:gap-8 xl:pb-0">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-24 sm:gap-8 lg:pb-0">
       <Hero />
       <FurnaceForm>
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(24rem,1fr)_minmax(0,2fr)] lg:items-start">
