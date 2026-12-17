@@ -12,14 +12,12 @@ import {
 } from "@/lib/furnace-form-schema";
 import { calculateMassBalance, type MassBalanceDetails } from "@/lib/mass-balance";
 
-/** Status of the last calculation. Once it is done, it carries what the page shows. */
 export type FurnaceResult =
     | { status: "idle" | "calculating"; flows?: undefined; details?: undefined }
     | { status: "done"; flows: FurnaceFlows; details: MassBalanceDetails };
 
 const FurnaceResultContext = createContext<FurnaceResult | null>(null);
 
-/** Status, flows and details of the last calculation, for the components inside <FurnaceForm>. */
 export function useFurnaceResult() {
     const result = useContext(FurnaceResultContext);
     if (!result) throw new Error("useFurnaceResult must be used inside <FurnaceForm>");

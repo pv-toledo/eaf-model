@@ -33,7 +33,6 @@ export function totalPct(mix: readonly { pct_of_metallic_mix: number }[]) {
     return mix.reduce((sum, item) => sum + item.pct_of_metallic_mix, 0);
 }
 
-/** The shares must add up to the whole metallic charge. */
 export function isMixComplete(mix: readonly { pct_of_metallic_mix: number }[]) {
     return totalPct(mix) === 100;
 }

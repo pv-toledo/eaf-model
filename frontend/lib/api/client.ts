@@ -2,7 +2,6 @@ import type { ZodType } from "zod";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-/** Abort a request that takes longer than this. Covers a cold start on a free Render instance. */
 const TIMEOUT_MS = 90_000;
 
 export class ApiError extends Error {
@@ -18,7 +17,6 @@ export class ApiError extends Error {
 interface ApiFetchOptions<T> {
     method?: "GET" | "POST";
     body?: unknown;
-    /** Validates the response at runtime and gives `apiFetch` its return type. */
     schema: ZodType<T>;
     signal?: AbortSignal;
 }

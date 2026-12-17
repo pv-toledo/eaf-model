@@ -1,6 +1,3 @@
-/**
- * Process parameters that the model uses but the user can't change in this version.
- */
 export const FIXED_PARAMETERS = [
     {
         id: "electrode_kg_per_t_liquid",

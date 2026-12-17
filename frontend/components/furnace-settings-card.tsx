@@ -37,7 +37,6 @@ function SettingRow({ name }: { name: FurnaceSettingName }) {
     );
 }
 
-/** Says whether the settings are still the typical values, so the card is clear while closed. */
 function SettingsSummary() {
     const { control } = useFormContext<FurnaceFormValues>();
     const values = useWatch({ control, name: SETTING_NAMES });
@@ -48,7 +47,6 @@ function SettingsSummary() {
     return isDefault ? "Optional · typical values" : "Optional · edited";
 }
 
-/** Parameters the model uses that can't be edited yet, so the user knows what else is assumed. */
 function FixedParameters() {
     return (
         <section aria-labelledby="fixed-parameters" className="my-3 rounded-lg bg-muted px-3 py-2.5">

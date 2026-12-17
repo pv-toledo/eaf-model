@@ -10,15 +10,11 @@ import { cn } from "@/lib/utils";
 interface CollapsibleStepCardProps {
     step: number;
     title: string;
-    /** One line under the title. It tells what is set, so the card is clear while it is closed. */
     summary: React.ReactNode;
-    /** Line under the header while the card is open. Turn it off when the content has its own controls. */
     bordered?: boolean;
-    /** The content of the card, such as <CardContent> and <CardFooter>. */
     children: React.ReactNode;
 }
 
-/** A step card that starts closed. Its content is only mounted while the card is open. */
 export function CollapsibleStepCard({
     step,
     title,

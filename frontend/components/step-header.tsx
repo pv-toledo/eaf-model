@@ -1,7 +1,6 @@
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-/** Round step number, shared by the step headers and the collapsible step cards. */
 export function StepBadge({ step }: { step: number }) {
     return (
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
@@ -11,13 +10,10 @@ export function StepBadge({ step }: { step: number }) {
 }
 
 interface StepHeaderProps {
-    /** Step number. Leave it out for a card that is not a step. */
     step?: number;
     title: string;
     description: string;
-    /** Line under the header. Turn it off when the content starts with its own controls. */
     bordered?: boolean;
-    /** Optional action shown at the end of the header, such as a button. */
     children?: React.ReactNode;
 }
 

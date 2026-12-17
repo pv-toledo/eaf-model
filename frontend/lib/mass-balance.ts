@@ -7,12 +7,10 @@ import type { FurnaceFormValues } from "@/lib/furnace-form-schema";
 const KG_PER_T = 1000;
 const PERCENT = 100;
 
-/** Elements oxidized in primary refining. Sulfur is not adjusted, so it has no reaction. */
 export type ReactionElement = "c" | "si" | "mn" | "p" | "fe";
 
 export type Compound = "co" | "co2" | "sio2" | "mno" | "p2o5" | "feo";
 
-/** Oxides of the slag, in the order they are shown. */
 export const SLAG_OXIDES = ["cao", "feo", "sio2", "mno", "mgo", "al2o3", "p2o5"] as const;
 
 export type SlagOxide = (typeof SLAG_OXIDES)[number];
@@ -20,7 +18,6 @@ export type SlagOxide = (typeof SLAG_OXIDES)[number];
 export type BathPct = { before: number; after: number };
 
 export type MainKpis = {
-    /** Liquid steel over the metallic charge. */
     metallicYieldPct: number;
     oxygenUsageNm3PerT: number;
     slagKgPerT: number;
@@ -28,16 +25,13 @@ export type MainKpis = {
 
 export type Reaction = {
     element: ReactionElement;
-    /** Mass that was oxidized, out of the mass of the element in the bath before refining. */
     oxidizedKg: number;
     chargedKg: number;
-    /** Bath content before and after refining. Not shown for iron, which is the bath itself. */
     bathPct?: BathPct;
     products: { compound: Compound; massKg: number }[];
     oxygenNm3: number;
 };
 
-/** What the results below the diagram show. All masses in kg, volumes in Nm3. */
 export type MassBalanceDetails = {
     kpis: MainKpis;
     reactions: Reaction[];
@@ -51,14 +45,12 @@ export type MassBalanceResult = {
     details: MassBalanceDetails;
 };
 
-/** Reads a mass by name. A missing key means the backend changed, so it fails loudly. */
 function massOf(masses: Record<string, number>, name: string) {
     const mass = masses[name];
     if (mass === undefined) throw new Error(`The response has no mass for "${name}".`);
     return mass;
 }
 
-/** Picks the flows the diagram draws, in tonnes. The API reports several masses in kg. */
 function toFlows(chargeT: number, response: MassBalanceResponse): FurnaceFlows {
     const {
         initial_steel_info,
@@ -72,18 +64,12 @@ function toFlows(chargeT: number, response: MassBalanceResponse): FurnaceFlows {
         scrap: chargeT,
         lime: (slag_info.calcitic_quicklime_kg + slag_info.dolomitic_quicklime_kg) / KG_PER_T,
         oxygen: oxygen_mass_balance.oxygen_mass_for_refining_kg / KG_PER_T,
-        // The carbon of the electrodes is already in the bath, but it is still a carbon input
         carbon: iron_mass_balance.injected_carbon_kg / KG_PER_T + initial_steel_info.electrode_carbon_t,
         steel: final_steel_info.steel_mass_t,
         slag: slag_info.slag_mass_kg / KG_PER_T,
     };
 }
 
-/**
- * Bath content of an element in %, before and after refining.
- * After refining, C, Si, Mn and P sit at the target of the steel grade by construction.
- * Sulfur is the only one that is not adjusted.
- */
 function bathPctOf(element: "c" | "si" | "mn" | "p" | "s", response: MassBalanceResponse) {
     const { initial_steel_info, final_steel_info } = response;
 

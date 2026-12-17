@@ -25,7 +25,6 @@ function CalculateButton({ className }: { className?: string }) {
     );
 }
 
-/** The current mix in a few numbers, so the button says what it is about to calculate. */
 function useMixSummary() {
     const { control } = useFormContext<FurnaceFormValues>();
     const capacity = useWatch({ control, name: "capacity_t" });
@@ -39,7 +38,6 @@ function useMixSummary() {
     };
 }
 
-/** Summary of the mix that jumps to the mix card. */
 function MixSummaryLink() {
     const { capacity, materials, total, isComplete } = useMixSummary();
 
@@ -61,7 +59,6 @@ function MixSummaryLink() {
     );
 }
 
-/** Actions in the header of the furnace card. Below xl they move to <MobileCalculateBar>. */
 export function FurnaceActions() {
     return (
         <div className="hidden items-center gap-3 xl:flex">
@@ -71,7 +68,6 @@ export function FurnaceActions() {
     );
 }
 
-/** Calculate button fixed to the bottom of the screen, so it is within reach from any step. */
 export function MobileCalculateBar() {
     const { capacity, materials, total, isComplete } = useMixSummary();
 

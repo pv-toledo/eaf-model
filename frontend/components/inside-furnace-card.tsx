@@ -35,7 +35,6 @@ export function InsideFurnaceCard() {
     const [view, setView] = useState<FurnaceView>("mass");
     const cardRef = useRef<HTMLDivElement>(null);
 
-    // A calculation started from further down the page: bring the furnace back into view
     useEffect(() => {
         const card = cardRef.current;
         if (diagram.status !== "calculating" || !card) return;

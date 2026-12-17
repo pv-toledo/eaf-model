@@ -28,7 +28,6 @@ function GradePresets() {
             aria-label="Steel grade"
             value={activeId ? [activeId] : []}
             onValueChange={([id]) => {
-                // Clicking the active preset emits an empty array; keep it selected instead
                 const grade = STEEL_GRADES.find((preset) => preset.id === id);
                 if (grade) setValue("element_limits", grade.element_limits, { shouldValidate: true });
             }}
@@ -101,7 +100,6 @@ function LimitRow({ index }: { index: number }) {
     );
 }
 
-/** "C 0.030–0.080", or "Si ≤ 0.030" when the element has no minimum. */
 function formatLimit({ element, min_pct, max_pct }: ElementLimit) {
     const symbol = STEEL_ELEMENTS.find((item) => item.element === element)?.symbol ?? element;
     const range =
@@ -112,7 +110,6 @@ function formatLimit({ element, min_pct, max_pct }: ElementLimit) {
     return `${symbol} ${range}`;
 }
 
-/** What the card holds while it is closed: the grade and its limits, or what to fix. */
 function SteelSummary() {
     const { control } = useFormContext<FurnaceFormValues>();
     const limits = useWatch({ control, name: "element_limits" });

@@ -22,7 +22,6 @@ const SIZES = {
 
 interface StepperProps {
     label: string;
-    /** null means "no value" and only happens when `nullable` is set. */
     value: number | null;
     onChange: (value: number | null) => void;
     min: number;
@@ -30,14 +29,11 @@ interface StepperProps {
     step: number;
     decimals?: number;
     unit?: string;
-    /** Stepping below `min` or clearing the field sets the value to null. */
     nullable?: boolean;
-    /** Shown in place of a null value. */
     emptyLabel?: string;
     size?: keyof typeof SIZES;
 }
 
-// Digits with an optional "." or "," separator; the value is validated again on commit
 const TYPING_PATTERN = /^\d*[.,]?\d*$/;
 
 export function Stepper({
@@ -53,11 +49,9 @@ export function Stepper({
     emptyLabel = "—",
     size = "default",
 }: StepperProps) {
-    // Text being typed while the field is focused. null means "show the committed value".
     const [draft, setDraft] = useState<string | null>(null);
     const classes = SIZES[size];
 
-    // Rounding avoids float drift such as 2.1 + 0.1 = 2.2 (and 2.2000000000000002)
     function commitValue(next: number) {
         if (nullable && next < min) {
             onChange(null);
@@ -66,7 +60,6 @@ export function Stepper({
         onChange(Math.min(max, Math.max(min, Number(next.toFixed(decimals)))));
     }
 
-    // Unparsable text is discarded and the last valid value stays. Empty text clears a nullable field.
     function commitDraft() {
         if (draft === null) return;
         const text = draft.trim();
@@ -79,7 +72,6 @@ export function Stepper({
         setDraft(null);
     }
 
-    // A null value sits one step below the minimum, so "+" from null lands on the minimum
     const current = value ?? min - step;
 
     return (
@@ -111,7 +103,6 @@ export function Stepper({
                     }}
                     onBlur={commitDraft}
                     onKeyDown={(event) => {
-                        // Enter confirms the value instead of submitting the whole form
                         if (event.key === "Enter") {
                             event.preventDefault();
                             commitDraft();

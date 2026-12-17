@@ -1,9 +1,5 @@
 import { z } from "zod";
 
-/**
- * Single source of truth for each setting: the schema and the stepper UI both read it.
- * The limits are placeholders; align them with the backend constraints.
- */
 export const FURNACE_SETTINGS = {
     tap_temperature_c: {
         label: "Tap temperature",
